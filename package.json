@@ -1,0 +1,35 @@
+{
+  "name": "mailcapture",
+  "version": "0.1.0",
+  "description": "Official JavaScript/TypeScript SDK for the MailCapture email testing API",
+  "author": "MailCapture",
+  "license": "MIT",
+  "homepage": "https://mailcapture.app",
+  "keywords": ["email", "testing", "integration-test", "otp", "2fa", "mailcapture"],
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean --sourcemap",
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}
