@@ -1,9 +1,10 @@
-export { MailCapture } from './client.js'
+export { MailCapture, generateTag } from './client.js'
 export { Inbox } from './inbox.js'
 
 export type {
   Capture,
   CaptureList,
+  GenerateResult,
   LatestResult,
   ListOptions,
   MailCaptureOptions,

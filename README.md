@@ -69,10 +69,10 @@ describe('signup flow', () => {
 ### `new MailCapture(apiKey, options?)`
 
 ```typescript
-const mc = new MailCapture('mc_live_...')
+const mc = new MailCapture('mc_...')
 
 // With options
-const mc = new MailCapture('mc_live_...', {
+const mc = new MailCapture('mc_...', {
   baseUrl: 'http://localhost:3002',  // for local dev
   requestTimeout: 15_000,           // ms, default 10_000
 })
@@ -239,7 +239,7 @@ try {
 ## Running tests against a local server
 
 ```typescript
-const mc = new MailCapture('mc_live_your_key', {
+const mc = new MailCapture('mc_your_key_here', {
   baseUrl: 'http://localhost:3002',
 })
 ```

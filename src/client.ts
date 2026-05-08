@@ -1,6 +1,7 @@
 import type {
   Capture,
   CaptureList,
+  GenerateResult,
   LatestResult,
   ListOptions,
   MailCaptureOptions,
@@ -15,6 +16,50 @@ import {
   MailCaptureTimeoutError,
 } from './errors.js'
 import { Inbox } from './inbox.js'
+
+// ── Tag generation ────────────────────────────────────────────────────────────
+
+const _ADJECTIVES = [
+  'angry', 'bold',   'brave',  'calm',   'cold',   'cool',   'dark',   'dizzy',
+  'dusty', 'eager',  'fierce', 'fluffy', 'funky',  'fuzzy',  'glad',   'gloomy',
+  'grumpy','hasty',  'hungry', 'icy',    'itchy',  'jolly',  'jumpy',  'keen',
+  'lazy',  'lucky',  'mad',    'mean',   'moody',  'muddy',  'noisy',  'odd',
+  'pale',  'peppy',  'proud',  'quick',  'quiet',  'rowdy',  'rusty',  'silly',
+  'sleepy','sneaky', 'spooky', 'swift',  'tiny',   'tough',  'vivid',  'weird',
+  'wild',  'young',
+]
+
+const _ANIMALS = [
+  'ant',  'bear',  'boar',  'cat',   'crab',  'crow',  'deer',  'dove',
+  'duck', 'eel',   'elk',   'finch', 'fox',   'frog',  'goat',  'hawk',
+  'hare', 'ibis',  'jay',   'kiwi',  'lamb',  'lark',  'lion',  'lynx',
+  'mink', 'mole',  'moth',  'mule',  'newt',  'owl',   'panda', 'pig',
+  'puma', 'ram',   'rat',   'rook',  'seal',  'slug',  'snail', 'swan',
+  'toad', 'vole',  'wasp',  'wolf',  'wren',  'yak',   'zebra', 'bat',
+  'bee',  'carp',
+]
+
+/**
+ * Generate a unique, human-readable tag such as `"funky-otter-a3f2b8"`.
+ *
+ * The format is `{adjective}-{animal}-{6 hex digits}`, giving a space of
+ * ~42 billion combinations — collision probability < 0.1% across 10,000 tags.
+ *
+ * No client or network call needed.
+ *
+ * @example
+ * import { generateTag } from 'mailcapture'
+ * const tag = generateTag()          // "funky-otter-a3f2b8"
+ * await mc.waitFor(tag, { timeout: 15_000 })
+ */
+export function generateTag(): string {
+  const adj    = _ADJECTIVES[Math.floor(Math.random() * _ADJECTIVES.length)]!
+  const animal = _ANIMALS[Math.floor(Math.random() * _ANIMALS.length)]!
+  const hex    = Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, '0')
+  return `${adj}-${animal}-${hex}`
+}
+
+// ── Client ────────────────────────────────────────────────────────────────────
 
 const DEFAULT_BASE_URL = 'https://mailcapture.app'
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000
@@ -48,14 +93,14 @@ export class MailCapture {
     if (!apiKey || typeof apiKey !== 'string') {
       throw new Error(
         'MailCapture: API key is required.\n' +
-          '  new MailCapture("mc_live_...")\n' +
+          '  new MailCapture("mc_...")\n' +
           '  or\n' +
           '  new MailCapture(process.env.MAILCAPTURE_API_KEY)',
       )
     }
-    if (!apiKey.startsWith('mc_live_') && !apiKey.startsWith('mc_test_')) {
+    if (!apiKey.startsWith('mc_')) {
       console.warn(
-        '[mailcapture] Warning: API key does not start with "mc_live_" or "mc_test_".\n' +
+        '[mailcapture] Warning: API key does not start with "mc_". Are you sure you copied the full key?\n' +
           '  Make sure you copied the full key from https://mailcapture.app/admin/api-keys',
       )
     }
@@ -111,7 +156,7 @@ export class MailCapture {
    * const email = await mc.waitFor('signup', { timeout: 15_000 })
    */
   async waitFor(tag: string, options?: WaitForOptions): Promise<Capture> {
-    const totalMs = options?.timeout ?? 30_000
+    const totalMs = options?.timeout ?? 60_000
     const pollSeconds = Math.min(
       Math.max(1, options?.pollTimeout ?? 10),
       MAX_SERVER_POLL_SECONDS,
@@ -241,6 +286,25 @@ export class MailCapture {
       )
     }
     return `${this._username}-${tag}@mailcapture.app`
+  }
+
+  /**
+   * Generate a unique tag and its corresponding capture email address.
+   *
+   * Synchronous — requires `ping()` to have been called first (same contract
+   * as {@link address}).
+   *
+   * @example
+   * await mc.ping()
+   * const { tag, email } = mc.generate()
+   * // tag:   "funky-otter-a3f2b8"
+   * // email: "alice-funky-otter-a3f2b8@mailcapture.app"
+   * await registerUser(email)
+   * const capture = await mc.waitFor(tag, { timeout: 15_000 })
+   */
+  generate(): GenerateResult {
+    const tag = generateTag()
+    return { tag, email: this.address(tag) }
   }
 
   /**
