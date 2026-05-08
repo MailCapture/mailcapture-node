@@ -38,7 +38,7 @@ export class MailCaptureAuthError extends MailCaptureError {
         ? `Server said: "${detail}".`
         : 'Your API key was rejected.',
       'Make sure your key is valid and has not been revoked.',
-      'Keys look like: mc_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+      'Keys look like: mc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
       'Find your keys at https://mailcapture.app/admin/api-keys',
     ]
     super(lines.join(' '), 'UNAUTHORIZED')

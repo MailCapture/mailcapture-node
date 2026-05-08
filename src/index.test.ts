@@ -27,23 +27,16 @@ describe('MailCapture constructor', () => {
     expect(() => new MailCapture('')).toThrow('API key is required')
   })
 
-  it('warns if key does not start with mc_live_ or mc_test_', () => {
+  it('warns if key does not start with mc_', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     new MailCapture('bad_key_format')
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('mc_live_'))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('mc_'))
     warn.mockRestore()
   })
 
-  it('does not warn for mc_live_ keys', () => {
+  it('does not warn for mc_ keys', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    new MailCapture('mc_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
-    expect(warn).not.toHaveBeenCalled()
-    warn.mockRestore()
-  })
-
-  it('does not warn for mc_test_ keys', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    new MailCapture('mc_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+    new MailCapture('mc_e3d0fe6221f0435b90d0d0915d6fd14a')
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
   })
@@ -66,7 +59,7 @@ describe('ping()', () => {
     }])
     vi.stubGlobal('fetch', fetchMock)
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     const result = await mc.ping()
 
     expect(result.username).toBe('alice')
@@ -82,7 +75,7 @@ describe('ping()', () => {
     }])
     vi.stubGlobal('fetch', fetchMock)
 
-    const mc = new MailCapture('mc_live_bad')
+    const mc = new MailCapture('mc_badkey')
     await expect(mc.ping()).rejects.toThrow(MailCaptureAuthError)
     await expect(mc.ping()).rejects.toThrow('Authentication failed')
 
@@ -96,7 +89,7 @@ describe('ping()', () => {
 
 describe('address()', () => {
   it('throws if ping has not been called', () => {
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     expect(() => mc.address('signup')).toThrow('ping()')
   })
 
@@ -107,7 +100,7 @@ describe('address()', () => {
     }])
     vi.stubGlobal('fetch', fetchMock)
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     await mc.ping()
     expect(mc.address('signup')).toBe('alice-signup@mailcapture.app')
 
@@ -138,7 +131,7 @@ describe('waitFor()', () => {
     }])
     vi.stubGlobal('fetch', fetchMock)
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     const result = await mc.waitFor('signup', { timeout: 5_000 })
     expect(result.id).toBe('abc')
     expect(result.otp).toBe('123456')
@@ -164,7 +157,7 @@ describe('waitFor()', () => {
     ])
     vi.stubGlobal('fetch', fetchMock)
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     const result = await mc.waitFor('signup', { timeout: 30_000, pollTimeout: 1 })
     expect(result.id).toBe('xyz')
 
@@ -177,7 +170,7 @@ describe('waitFor()', () => {
     ])
     vi.stubGlobal('fetch', fetchMock)
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     await expect(
       mc.waitFor('signup', { timeout: 100, pollTimeout: 1 })
     ).rejects.toThrow(MailCaptureTimeoutError)
@@ -188,7 +181,7 @@ describe('waitFor()', () => {
   it('MailCaptureTimeoutError has correct tag and waitedMs', async () => {
     vi.stubGlobal('fetch', mockFetch([{ status: 408, body: {} }]))
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     try {
       await mc.waitFor('password-reset', { timeout: 100 })
       expect.fail('should have thrown')
@@ -215,7 +208,7 @@ describe('list()', () => {
     }])
     vi.stubGlobal('fetch', fetchMock)
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     const result = await mc.list({ tag: 'signup', limit: 10 })
     expect(result.items).toEqual([])
     expect(result.count).toBe(0)
@@ -234,7 +227,7 @@ describe('list()', () => {
 
 describe('get()', () => {
   it('throws if no ID provided', async () => {
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     await expect(mc.get('')).rejects.toThrow('capture ID is required')
   })
 
@@ -244,7 +237,7 @@ describe('get()', () => {
       body: { status: 'fail', message: 'NOT_FOUND', detail: 'Resource not found' },
     }]))
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     await expect(mc.get('nonexistent')).rejects.toThrow(MailCaptureNotFoundError)
 
     vi.unstubAllGlobals()
@@ -257,14 +250,14 @@ describe('get()', () => {
 
 describe('delete()', () => {
   it('throws if no tag provided', async () => {
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     await expect(mc.delete('')).rejects.toThrow('tag is required')
   })
 
   it('resolves on 204', async () => {
     vi.stubGlobal('fetch', mockFetch([{ status: 204, body: null }]))
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     await expect(mc.delete('signup')).resolves.toBeUndefined()
 
     vi.unstubAllGlobals()
@@ -277,18 +270,18 @@ describe('delete()', () => {
 
 describe('inbox()', () => {
   it('returns an Inbox with the correct tag', () => {
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     const inbox = mc.inbox('signup')
     expect(inbox.tag).toBe('signup')
   })
 
   it('throws if no tag provided', () => {
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     expect(() => mc.inbox('')).toThrow('tag is required')
   })
 
   it('inbox.address throws if ping not called', () => {
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     const inbox = mc.inbox('signup')
     expect(() => inbox.address).toThrow('ping()')
   })
@@ -302,7 +295,7 @@ describe('network errors', () => {
   it('throws MailCaptureNetworkError when fetch fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ECONNREFUSED')))
 
-    const mc = new MailCapture('mc_live_test')
+    const mc = new MailCapture('mc_testkey')
     await expect(mc.ping()).rejects.toThrow(MailCaptureNetworkError)
 
     vi.unstubAllGlobals()

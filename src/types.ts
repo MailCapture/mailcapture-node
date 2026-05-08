@@ -65,6 +65,14 @@ export interface MailCaptureOptions {
   requestTimeout?: number
 }
 
+/** Result from {@link MailCapture.generate}. */
+export interface GenerateResult {
+  /** The generated tag, e.g. `"funky-otter-a3f2b8"`. */
+  tag: string
+  /** The full capture email address for this tag. */
+  email: string
+}
+
 /** Options for {@link MailCapture.list}. */
 export interface ListOptions {
   /** Filter captures by tag. */
@@ -81,7 +89,7 @@ export interface ListOptions {
 export interface WaitForOptions {
   /**
    * Total time to wait for an email, in milliseconds.
-   * @default 30000
+   * @default 60000
    */
   timeout?: number
   /**

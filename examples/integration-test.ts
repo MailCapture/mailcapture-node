@@ -118,7 +118,7 @@ async function testMultipleInboxes() {
 // -----------------------------------------------------------------------
 
 async function testLocalDevelopment() {
-  const localMc = new MailCapture('mc_live_your_key_here', {
+  const localMc = new MailCapture('mc_your_key_here', {
     baseUrl: 'http://localhost:3002',
   })
 
