@@ -1,6 +1,6 @@
 {
   "name": "mailcapture",
-  "version": "0.1.1",
+  "version": "1.0.1",
   "description": "Official JavaScript/TypeScript SDK for the MailCapture email testing API",
   "author": "MailCapture",
   "license": "MIT",
