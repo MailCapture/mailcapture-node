@@ -2,6 +2,10 @@
 
 Official JavaScript/TypeScript SDK for [MailCapture](https://mailcapture.app) — a real email capture API for integration testing OTP codes, verification links, and other transactional emails.
 
+MailCapture captures emails sent by your application during testing. Point your app at a MailCapture address, trigger your email flow, then use this SDK to retrieve and assert on what arrived — subject lines, body text, OTP codes, and more. No mock SMTP server, no inbox polling, no flaky waits.
+
+A MailCapture account is required — free and paid plans are available. [Sign up at mailcapture.app](https://mailcapture.app).
+
 ## Installation
 
 ```bash
