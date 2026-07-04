@@ -61,7 +61,7 @@ export function generateTag(): string {
 
 // ── Client ────────────────────────────────────────────────────────────────────
 
-const DEFAULT_BASE_URL = 'https://mailcapture.app'
+const DEFAULT_BASE_URL = 'https://api.mailcapture.app'
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000
 const MAX_SERVER_POLL_SECONDS = 30
 const SERVER_POLL_BUFFER_MS = 5_000
